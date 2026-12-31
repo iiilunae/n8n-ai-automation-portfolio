@@ -1,0 +1,252 @@
+{
+    "name":  "Form \u0026 Document Gemini Extractor (Sanitized)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "formTitle":  "FORM",
+                                         "formDescription":  "CAREAR ",
+                                         "formFields":  {
+                                                            "values":  [
+                                                                           {
+                                                                               "fieldLabel":  "FULLNAME",
+                                                                               "requiredField":  true
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "EMAIL",
+                                                                               "fieldType":  "email",
+                                                                               "requiredField":  true
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "PHONE NUMBER",
+                                                                               "requiredField":  true
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "Expected salary",
+                                                                               "fieldType":  "number",
+                                                                               "requiredField":  true
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "date of birth ",
+                                                                               "fieldType":  "date",
+                                                                               "requiredField":  true
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "cv",
+                                                                               "fieldType":  "file",
+                                                                               "acceptFileTypes":  "pdf"
+                                                                           },
+                                                                           {
+                                                                               "fieldLabel":  "willing to relocate",
+                                                                               "fieldType":  "radio",
+                                                                               "fieldOptions":  {
+                                                                                                    "values":  [
+                                                                                                                   {
+                                                                                                                       "option":  "yes"
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "option":  "no"
+                                                                                                                   }
+                                                                                                               ]
+                                                                                                }
+                                                                           }
+                                                                       ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.formTrigger",
+                      "typeVersion":  2.6,
+                      "position":  [
+                                       -128,
+                                       128
+                                   ],
+                      "id":  "829c0c47-eac8-4cb9-812a-05a42f916b1a",
+                      "name":  "On form submission",
+                      "webhookId":  "REPLACE_WITH_WEBHOOK_ID"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "pdf",
+                                         "binaryPropertyName":  "=cv",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.extractFromFile",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       112,
+                                       128
+                                   ],
+                      "id":  "0b694d59-d8cd-44d4-bce8-10bdebe4304f",
+                      "name":  "Extract from File1"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=You are an expert HR Recruitment Specialist and Technical Evaluator. Your task is to analyze a candidate\u0027s resume (CV), determine their most suitable professional Job Title based on their skills and background, evaluate their profile against that role, and extract key insights objectively.{{ $json.cleaned }}",
+                                         "hasOutputParser":  true,
+                                         "messages":  {
+                                                          "messageValues":  [
+
+                                                                            ]
+                                                      },
+                                         "batching":  {
+
+                                                      }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.9,
+                      "position":  [
+                                       576,
+                                       128
+                                   ],
+                      "id":  "1bc013f6-bcc7-40bf-a7f3-2419b6ed4fb5",
+                      "name":  "Basic LLM Chain"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsonSchemaExample":  "{\n  \"applicant_name\": \"اسم المتقدم\",\n  \"years_of_experience\": 3,\n  \"top_skills\": [\"مهارة 1\", \"مهارة 2\", \"مهارة 3\"],\n  \"match_score\": 85,\n  \"strengths\": \"نقاط القوة التنافسية لدى المتقدم\",\n  \"gaps\": \"النقاط التي تنقص المتقدم بالنسبة للوظيفة\",\n  \"recommendation\": \"Accept\" \n}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       576,
+                                       784
+                                   ],
+                      "id":  "b45929ba-3c3b-4fb9-8e0e-cb572226c502",
+                      "name":  "Structured Output Parser"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       416,
+                                       784
+                                   ],
+                      "id":  "3d332236-eabd-4504-979d-e894a77dd1f2",
+                      "name":  "Google Gemini Chat Model",
+                      "credentials":  {
+                                          "googlePalmApi":  {
+                                                                "id":  "REPLACE_WITH_CREDENTIAL_ID",
+                                                                "name":  "YOUR_GOOGLEPALMAPI"
+                                                            }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "6cf3d322-95ef-44f5-aeac-dfb1863801fc",
+                                                                                     "name":  "cleaned",
+                                                                                     "value":  "={{ $json.text.replace(/\\s+/g, \u0027 \u0027).slice(0,4000) }} ",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.5,
+                      "position":  [
+                                       352,
+                                       128
+                                   ],
+                      "id":  "58d83547-4056-4762-85a8-59dbaad47f6b",
+                      "name":  "Edit Fields"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "On form submission":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Extract from File1",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Extract from File1":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Edit Fields",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "Basic LLM Chain",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Basic LLM Chain",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Basic LLM Chain":  {
+                                                "main":  [
+                                                             [
+
+                                                             ]
+                                                         ]
+                                            },
+                        "Edit Fields":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Basic LLM Chain",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "versionId":  "167b45cc-78a9-4e05-af16-50196320134b",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  "d50db77b0a568bd0a56326ed607d8d28124845f24b3a0d614b03c80156650377"
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "p1Iw3h0gBJIw1nT7",
+    "tags":  [
+
+             ]
+}
