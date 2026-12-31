@@ -1,0 +1,1581 @@
+{
+    "name":  "Social Media Shorts Automation Core (Sanitized)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "operation":  "download",
+                                         "fileId":  {
+                                                        "__rl":  true,
+                                                        "value":  "={{ $json.body.drive_file_id }}",
+                                                        "mode":  "id"
+                                                    },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleDrive",
+                      "typeVersion":  3,
+                      "position":  [
+                                       2096,
+                                       -112
+                                   ],
+                      "id":  "0731f9a0-95e5-4ffc-bf96-d2659cd6dc1d",
+                      "name":  "Download file"
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "new-video-submission",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       1872,
+                                       -112
+                                   ],
+                      "id":  "39fce21e-37fb-4d87-9cc0-0adbf4ccd165",
+                      "name":  "Webhook",
+                      "webhookId":  "REPLACE_WITH_WEBHOOK_ID"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "write",
+                                         "fileName":  "=/tmp/input.mp4",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "71a46d33-40f3-4f3c-8cf8-d86957eab404",
+                      "name":  "Save Video to /tmp",
+                      "type":  "n8n-nodes-base.readWriteFile",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2320,
+                                       -112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "command":  "=ffmpeg -y -i /tmp/input.mp4 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -vf \"scale=\u0027min(1080,iw)\u0027:-2\" -c:a aac -b:a 128k -movflags +faststart /tmp/output.mp4"
+                                     },
+                      "id":  "354b01b0-0078-4efe-aba2-099ec0d9ea1f",
+                      "name":  "FFmpeg Compress",
+                      "type":  "n8n-nodes-base.executeCommand",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2544,
+                                       -112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "fileSelector":  "=/tmp/output.mp4",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "dc49895a-b399-45ae-82ce-4f023ccae864",
+                      "name":  "Read Compressed Video",
+                      "type":  "n8n-nodes-base.readWriteFile",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2768,
+                                       -112
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "command":  "=rm -f /tmp/input.mp4 /tmp/output.mp4"
+                                     },
+                      "id":  "eac18d13-4e19-494a-9f8b-1c24462ecc91",
+                      "name":  "Cleanup Temp Files",
+                      "type":  "n8n-nodes-base.executeCommand",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2992,
+                                       -208
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "video",
+                                         "operation":  "upload",
+                                         "title":  "={{ $json.title }}",
+                                         "regionCode":  "EG",
+                                         "categoryId":  "20",
+                                         "options":  {
+                                                         "description":  "={{ $json.dis }}",
+                                                         "notifySubscribers":  true,
+                                                         "privacyStatus":  "public"
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.youTube",
+                      "typeVersion":  1,
+                      "position":  [
+                                       3664,
+                                       -48
+                                   ],
+                      "id":  "e02f3607-98be-4058-9ae4-c822d5bdbeca",
+                      "name":  "Upload a video1"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "=https://graph.facebook.com/v21.0/1444580962065477/videos",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "access_token",
+                                                                                        "value":  "EAAQDJ3G1G78BSxuJ2FLV2UDRh6jKjdmFkKVe5zY5ZBOrmJVBnLAby4Riz3nIlBLwSqK1BG91HEAvR9pFZCL3Gl4WaxKwFxMCG4xThYFVf4nrXJ0XH1hvYV3lPw4631GxU9M7e57Btul0Mija8tDIh9IdgKstAlb97pZAassMRp6qle2zoGYIzZCEogGUIJyQNXAL"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "description",
+                                                                                        "value":  "={{ ($json.title || $json.dis || \u0027Video\u0027) + \u0027 #Shorts #Reels #TikTok\u0027 }}"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "sendBody":  true,
+                                         "contentType":  "multipart-form-data",
+                                         "bodyParameters":  {
+                                                                "parameters":  [
+                                                                                   {
+                                                                                       "parameterType":  "formBinaryData",
+                                                                                       "name":  "source",
+                                                                                       "inputDataFieldName":  "data"
+                                                                                   }
+                                                                               ]
+                                                            },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.5,
+                      "position":  [
+                                       3664,
+                                       -240
+                                   ],
+                      "id":  "0702ed16-c4df-4d31-a840-961752b163d5",
+                      "name":  "FB1"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "d10ad7b7-e755-43b8-a197-69dc0e304661",
+                                                                                     "name":  "title",
+                                                                                     "value":  "={{ $(\u0027Webhook\u0027).item.json.body?.record?.title || $json.title || \u0027My Video\u0027 }}",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "c97759d4-e525-4511-9b49-f6088cdc274b",
+                                                                                     "name":  "dis",
+                                                                                     "value":  "={{ $(\u0027Webhook\u0027).item.json.body?.record?.description || $json.description || $json.dis || \u0027\u0027 }}",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.5,
+                      "position":  [
+                                       3216,
+                                       -48
+                                   ],
+                      "id":  "4e31dfa0-a4dc-4b91-9f2a-ed8a6189b837",
+                      "name":  "Edit Fields"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://YOUR_PROJECT_REF.supabase.co/storage/v1/object/instagram-videos/fixed_video.mp4",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Authorization",
+                                                                                         "value":  "Bearer YOUR_API_TOKEN"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "apikey",
+                                                                                         "value":  "YOUR_SUPABASE_SECRET_KEY"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "video/mp4"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "x-upsert",
+                                                                                         "value":  "true"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "contentType":  "binaryData",
+                                         "inputDataFieldName":  "data",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       3664,
+                                       160
+                                   ],
+                      "id":  "baf1e3cd-5f1c-4bae-ad69-7b21bb07c915",
+                      "name":  "1. Upload to Supabase"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://graph.facebook.com/v21.0/17841460513184687/media",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "media_type",
+                                                                                        "value":  "REELS"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "video_url",
+                                                                                        "value":  "https://YOUR_PROJECT_REF.supabase.co/storage/v1/object/public/instagram-videos/fixed_video.mp4"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "caption",
+                                                                                        "value":  "#valorant #clip"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "access_token",
+                                                                                        "value":  "EAAQDJ3G1G78BSwZANXMWCtjZALLjvMjVYdt4rDKdIj3gGLrlZAevifre7c47ZCat0CgQTn5GnKP8iCDVzhzoXDaOuw9zZBoNjo3FBgr3PKLfyNor2TQu9jPId8hv8vcidA8jv8v0i8ZAXZAiouoZAVGbZClRZAthXYm3ExO1MtxOUPNRRVuuFdhRLHy9UH95yZBhQZDZD"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "2ec96ce3-8169-46c9-a594-269b3d217a40",
+                      "name":  "2. Create Reel Container",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       3888,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  10
+                                     },
+                      "id":  "f9f0aa5c-72ef-4afd-858a-969a623ef2ef",
+                      "name":  "3. Wait for Video Processing",
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       4112,
+                                       160
+                                   ],
+                      "webhookId":  "REPLACE_WITH_WEBHOOK_ID"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://graph.facebook.com/v21.0/{{ $(\u00272. Create Reel Container\u0027).item.json.id }}",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "fields",
+                                                                                        "value":  "status_code,status"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "access_token",
+                                                                                        "value":  "EAAQDJ3G1G78BSwZANXMWCtjZALLjvMjVYdt4rDKdIj3gGLrlZAevifre7c47ZCat0CgQTn5GnKP8iCDVzhzoXDaOuw9zZBoNjo3FBgr3PKLfyNor2TQu9jPId8hv8vcidA8jv8v0i8ZAXZAiouoZAVGbZClRZAthXYm3ExO1MtxOUPNRRVuuFdhRLHy9UH95yZBhQZDZD"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "b3c9dbfa-06af-4b38-88b1-36013307a406",
+                      "name":  "4. Check Container Status",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       4336,
+                                       96
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "is-ready-condition",
+                                                                                   "leftValue":  "={{ $json.status_code }}",
+                                                                                   "rightValue":  "FINISHED",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "ef20ad22-b560-45d3-8925-e29e86f96aec",
+                      "name":  "5. Is Processing Finished?",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       4560,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://graph.facebook.com/v21.0/17841460513184687/media_publish",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "creation_id",
+                                                                                        "value":  "={{ $(\u00272. Create Reel Container\u0027).item.json.id }}"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "access_token",
+                                                                                        "value":  "EAAQDJ3G1G78BSwZANXMWCtjZALLjvMjVYdt4rDKdIj3gGLrlZAevifre7c47ZCat0CgQTn5GnKP8iCDVzhzoXDaOuw9zZBoNjo3FBgr3PKLfyNor2TQu9jPId8hv8vcidA8jv8v0i8ZAXZAiouoZAVGbZClRZAthXYm3ExO1MtxOUPNRRVuuFdhRLHy9UH95yZBhQZDZD"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "d9fbe084-5601-4c19-9213-d6418d159002",
+                      "name":  "6. Publish Reel",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       4784,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $(\u0027Webhook\u0027).item.json.body.facebook }}",
+                                                                                                                    "rightValue":  true,
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "boolean",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "id":  "4dfc0c84-a8ff-46a3-943a-28c714c0e751"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         }
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "85afe7a9-3f81-46b5-8ad5-860699571344",
+                                                                                                                    "leftValue":  "={{ $(\u0027Webhook\u0027).item.json.body.youtube }}",
+                                                                                                                    "rightValue":  true,
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "boolean",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         }
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "1087bb83-b30b-4466-9d4c-2bdecc53045c",
+                                                                                                                    "leftValue":  "={{ $(\u0027Webhook\u0027).item.json.body.instagram }}",
+                                                                                                                    "rightValue":  true,
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "boolean",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         }
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+                                                         "allMatchingOutputs":  true
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       3440,
+                                       -64
+                                   ],
+                      "id":  "b99d2a89-1769-495b-ae1d-48aee83b19b2",
+                      "name":  "Switch"
+                  },
+                  {
+                      "parameters":  {
+                                         "tableId":  "facebook",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  "facebook id",
+                                                                                  "fieldValue":  "={{ $json.id }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       3904,
+                                       -240
+                                   ],
+                      "id":  "d3383fb6-4da4-4e3d-87ac-c66ec3405dd6",
+                      "name":  "facebook table"
+                  },
+                  {
+                      "parameters":  {
+                                         "tableId":  "youtube",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  "youtube id",
+                                                                                  "fieldValue":  "={{ $json.uploadId }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       3920,
+                                       -48
+                                   ],
+                      "id":  "77bf68e3-a67c-460f-b476-a32802984f20",
+                      "name":  "youtube table"
+                  },
+                  {
+                      "parameters":  {
+                                         "tableId":  "instagram",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  "instagram id",
+                                                                                  "fieldValue":  "={{ $json.id }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       5040,
+                                       160
+                                   ],
+                      "id":  "7ba2f032-6c01-4631-85df-25a993889216",
+                      "name":  "instagram table"
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "daysInterval":  3
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       -768,
+                                       2000
+                                   ],
+                      "id":  "eaf9caa0-58a8-49f9-952a-013a4291f57a",
+                      "name":  "Schedule Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "tableId":  "instagram",
+                                         "returnAll":  true,
+                                         "matchType":  "allFilters",
+                                         "filters":  {
+                                                         "conditions":  [
+                                                                            {
+                                                                                "keyName":  "created at",
+                                                                                "condition":  "gte",
+                                                                                "keyValue":  "={{ new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() }}"
+                                                                            }
+                                                                        ]
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -544,
+                                       1808
+                                   ],
+                      "id":  "7cce0b0e-462b-469d-bd59-72270ad00546",
+                      "name":  "Supabase - Get IG IDs",
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://graph.facebook.com/v21.0/{{ $json[\u0027instagram id\u0027] }}/insights",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "metric",
+                                                                                        "value":  "views,reach,total_interactions,likes,comments,shares,saved"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "access_token",
+                                                                                        "value":  "EAAQDJ3G1G78BSwZANXMWCtjZALLjvMjVYdt4rDKdIj3gGLrlZAevifre7c47ZCat0CgQTn5GnKP8iCDVzhzoXDaOuw9zZBoNjo3FBgr3PKLfyNor2TQu9jPId8hv8vcidA8jv8v0i8ZAXZAiouoZAVGbZClRZAthXYm3ExO1MtxOUPNRRVuuFdhRLHy9UH95yZBhQZDZD"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "993fa551-a44a-4d68-a984-5c48271a0e75",
+                      "name":  "HTTP Request - Get IG Media1",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       -256,
+                                       1808
+                                   ],
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const results = [];\nfor (const inputItem of $input.all()) {\n  const metrics = inputItem.json?.data || [];\n  if (!metrics || metrics.length === 0) continue;\n\n  let mediaId = \u0027\u0027;\n  let views = 0;\n  let reach = 0;\n  let totalInteractions = 0;\n  let likes = 0;\n  let comments = 0;\n  let shares = 0;\n  let saved = 0;\n\n  for (const item of metrics) {\n    if (!mediaId \u0026\u0026 item.id) {\n      mediaId = item.id.split(\u0027/\u0027)[0];\n    }\n    const val = (item.values \u0026\u0026 item.values.length \u003e 0) ? Number(item.values[0].value) || 0 : 0;\n    switch (item.name) {\n      case \u0027views\u0027: views = val; break;\n      case \u0027reach\u0027: reach = val; break;\n      case \u0027total_interactions\u0027: totalInteractions = val; break;\n      case \u0027likes\u0027: likes = val; break;\n      case \u0027comments\u0027: comments = val; break;\n      case \u0027shares\u0027: shares = val; break;\n      case \u0027saved\u0027: saved = val; break;\n    }\n  }\n\n  results.push({\n    json: {\n      platform: \u0027instagram\u0027,\n      video_id: mediaId,\n      views,\n      reach,\n      total_interactions: totalInteractions,\n      likes,\n      comments,\n      shares,\n      saved\n    }\n  });\n}\n\nif (results.length === 0) {\n  return [{ json: { platform: \u0027instagram\u0027, video_id: \u0027none\u0027, views: 0, reach: 0, total_interactions: 0, likes: 0, comments: 0, shares: 0, saved: 0, note: \u0027No videos uploaded in the past 3 days\u0027 } }];\n}\n\nreturn results;"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       32,
+                                       1808
+                                   ],
+                      "id":  "c87637c6-8ebb-4268-b3a3-d9bb2afc65cb",
+                      "name":  "instagram filter"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "tableId":  "facebook",
+                                         "returnAll":  true,
+                                         "matchType":  "allFilters",
+                                         "filters":  {
+                                                         "conditions":  [
+                                                                            {
+                                                                                "keyName":  "created at",
+                                                                                "condition":  "gte",
+                                                                                "keyValue":  "={{ new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() }}"
+                                                                            }
+                                                                        ]
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -544,
+                                       2000
+                                   ],
+                      "id":  "05d9682f-84ab-4bc9-a796-f10468adc96c",
+                      "name":  "Supabase - Get FB IDs",
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://graph.facebook.com/v21.0/{{ $json[\u0027facebook id\u0027] }}/video_insights",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "metric",
+                                                                                        "value":  "fb_reels_total_plays,post_video_avg_time_watched,post_video_social_actions"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "access_token",
+                                                                                        "value":  "EAAQDJ3G1G78BSxuJ2FLV2UDRh6jKjdmFkKVe5zY5ZBOrmJVBnLAby4Riz3nIlBLwSqK1BG91HEAvR9pFZCL3Gl4WaxKwFxMCG4xThYFVf4nrXJ0XH1hvYV3lPw4631GxU9M7e57Btul0Mija8tDIh9IdgKstAlb97pZAassMRp6qle2zoGYIzZCEogGUIJyQNXAL"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "d5fac06e-2a0c-4f7b-b648-da6fef01d22d",
+                      "name":  "HTTP Request - Get FB Videos1",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       -256,
+                                       2000
+                                   ],
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const results = [];\nfor (const inputItem of $input.all()) {\n  const metrics = inputItem.json?.data || [];\n  if (!metrics || metrics.length === 0) continue;\n\n  let videoId = \u0027\u0027;\n  let plays = 0;\n  let avgWatchTimeMs = 0;\n  let comments = 0;\n  let reactions = 0;\n  let shares = 0;\n\n  for (const item of metrics) {\n    if (!videoId \u0026\u0026 item.id) {\n      videoId = item.id.split(\u0027/\u0027)[0];\n    }\n    const firstValue = (item.values \u0026\u0026 item.values.length \u003e 0) ? item.values[0].value : null;\n    switch (item.name) {\n      case \u0027fb_reels_total_plays\u0027:\n        plays = Number(firstValue) || 0;\n        break;\n      case \u0027post_video_avg_time_watched\u0027:\n        avgWatchTimeMs = Number(firstValue) || 0;\n        break;\n      case \u0027post_video_social_actions\u0027:\n        if (typeof firstValue === \u0027object\u0027 \u0026\u0026 firstValue !== null) {\n          comments = firstValue.COMMENT || 0;\n          shares = firstValue.SHARE || 0;\n          reactions = (firstValue.LIKE || 0) + (firstValue.REACTION || 0);\n        }\n        break;\n    }\n  }\n\n  results.push({\n    json: {\n      platform: \u0027facebook\u0027,\n      video_id: videoId,\n      plays,\n      avg_watch_time_seconds: Number((avgWatchTimeMs / 1000).toFixed(2)),\n      comments,\n      shares,\n      reactions\n    }\n  });\n}\n\nif (results.length === 0) {\n  return [{ json: { platform: \u0027facebook\u0027, video_id: \u0027none\u0027, plays: 0, avg_watch_time_seconds: 0, comments: 0, shares: 0, reactions: 0, note: \u0027No videos uploaded in the past 3 days\u0027 } }];\n}\n\nreturn results;"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       32,
+                                       2000
+                                   ],
+                      "id":  "a0c33663-a1ab-46bb-929f-da191ccde2fb",
+                      "name":  "filtering fb"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "tableId":  "youtube",
+                                         "returnAll":  true,
+                                         "matchType":  "allFilters",
+                                         "filters":  {
+                                                         "conditions":  [
+                                                                            {
+                                                                                "keyName":  "created at",
+                                                                                "condition":  "gte",
+                                                                                "keyValue":  "={{ new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() }}"
+                                                                            }
+                                                                        ]
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -544,
+                                       2192
+                                   ],
+                      "id":  "37e0a125-e456-444b-b979-ab2c821eb960",
+                      "name":  "Supabase - Get YT IDs",
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "video",
+                                         "operation":  "get",
+                                         "videoId":  "={{ $json[\u0027youtube id\u0027] }}",
+                                         "part":  [
+                                                      "*",
+                                                      "statistics",
+                                                      "snippet"
+                                                  ],
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.youTube",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -256,
+                                       2192
+                                   ],
+                      "id":  "b285df15-3c2a-4eb2-a873-fc3102fcf114",
+                      "name":  "Get a video",
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "function parseIsoDuration(durationStr) {\n  if (!durationStr) return 0;\n  const match = durationStr.match(/PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?/);\n  if (!match) return 0;\n  const hours = parseInt(match[1] || 0, 10);\n  const minutes = parseInt(match[2] || 0, 10);\n  const seconds = parseInt(match[3] || 0, 10);\n  return (hours * 3600) + (minutes * 60) + seconds;\n}\n\nconst results = [];\nfor (const item of $input.all()) {\n  const json = item.json || {};\n  if (!json.snippet \u0026\u0026 !json.statistics) continue;\n  const snippet = json.snippet || {};\n  const stats = json.statistics || {};\n  const content = json.contentDetails || {};\n\n  results.push({\n    json: {\n      platform: \u0027youtube\u0027,\n      video_id: json.id || \u0027unknown\u0027,\n      title: snippet.title || \u0027\u0027,\n      views: Number(stats.viewCount) || 0,\n      likes: Number(stats.likeCount) || 0,\n      comments: Number(stats.commentCount) || 0,\n      duration_seconds: parseIsoDuration(content.duration)\n    }\n  });\n}\n\nif (results.length === 0) {\n  return [{ json: { platform: \u0027youtube\u0027, video_id: \u0027none\u0027, title: \u0027None\u0027, views: 0, likes: 0, comments: 0, duration_seconds: 0, note: \u0027No videos uploaded in the past 3 days\u0027 } }];\n}\n\nreturn results;"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       32,
+                                       2192
+                                   ],
+                      "id":  "eca881ef-ab36-4d07-8f4b-309668133d36",
+                      "name":  "filtering yt"
+                  },
+                  {
+                      "parameters":  {
+                                         "numberInputs":  3
+                                     },
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       288,
+                                       2000
+                                   ],
+                      "id":  "7060a4fa-71d4-4ea5-b164-5b1cfe1d9f29",
+                      "name":  "Merge"
+                  },
+                  {
+                      "parameters":  {
+                                         "aggregate":  "aggregateAllItemData",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.aggregate",
+                      "typeVersion":  1,
+                      "position":  [
+                                       512,
+                                       2000
+                                   ],
+                      "id":  "8038e309-3557-4cdf-a7f7-1e2119303f48",
+                      "name":  "Aggregate"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const collectionTime = new Date().toISOString();\nconst allMetrics = $input.all().map(item =\u003e item.json);\n\nreturn [{\n  json: {\n    collected_at: collectionTime,\n    snapshot_data: JSON.stringify(allMetrics)\n  }\n}];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       720,
+                                       2000
+                                   ],
+                      "id":  "1897d8a0-0023-47cf-9253-c3612eef655f",
+                      "name":  "Prepare Snapshot Data"
+                  },
+                  {
+                      "parameters":  {
+                                         "tableId":  "snapshot",
+                                         "fieldsUi":  {
+                                                          "fieldValues":  [
+                                                                              {
+                                                                                  "fieldId":  "created_at",
+                                                                                  "fieldValue":  "={{ $json.collected_at }}"
+                                                                              },
+                                                                              {
+                                                                                  "fieldId":  "snapshot",
+                                                                                  "fieldValue":  "={{ $json.snapshot_data }}"
+                                                                              }
+                                                                          ]
+                                                      }
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       944,
+                                       2000
+                                   ],
+                      "id":  "e50630be-5eac-4906-9d96-eebad0dfb753",
+                      "name":  "Save Snapshot to Supabase"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "tableId":  "snapshot",
+                                         "limit":  10
+                                     },
+                      "type":  "n8n-nodes-base.supabase",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1168,
+                                       2000
+                                   ],
+                      "id":  "9f5365a4-b548-43f1-98ab-f39a9f095947",
+                      "name":  "Read History from Supabase"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const currentItems = $(\u0027Aggregate\u0027).first().json.data || [];\nconst historyRows = $input.all().map(item =\u003e item.json);\n\nconst sorted = historyRows\n  .filter(r =\u003e r.collected_at || r[\u0027collected at\u0027])\n  .sort((a, b) =\u003e new Date(b.collected_at || b[\u0027collected at\u0027]) - new Date(a.collected_at || a[\u0027collected at\u0027]));\n\nconst currentTimestamp = $(\u0027Prepare Snapshot Data\u0027).first().json.collected_at;\nconst previousRows = sorted.filter(r =\u003e (r.collected_at || r[\u0027collected at\u0027]) !== currentTimestamp).slice(0, 2);\n\nfunction safeParse(val) {\n  if (!val) return [];\n  if (Array.isArray(val)) return val;\n  if (typeof val === \u0027object\u0027) return val;\n  try { return JSON.parse(val); } catch (e) {\n    return [];\n  }\n}\n\nconst prevSnapshots = previousRows.map(r =\u003e ({\n  collected_at: r.collected_at || r[\u0027collected at\u0027],\n  records: safeParse(r.snapshot_data)\n}));\n\nconst igCurrent = currentItems.filter(i =\u003e i.platform === \u0027instagram\u0027);\nconst fbCurrent = currentItems.filter(i =\u003e i.platform === \u0027facebook\u0027);\nconst ytCurrent = currentItems.filter(i =\u003e i.platform === \u0027youtube\u0027);\n\nconst igHistory = prevSnapshots.map(s =\u003e ({\n  collected_at: s.collected_at,\n  records: s.records.filter(i =\u003e i.platform === \u0027instagram\u0027)\n}));\n\nconst fbHistory = prevSnapshots.map(s =\u003e ({\n  collected_at: s.collected_at,\n  records: s.records.filter(i =\u003e i.platform === \u0027facebook\u0027)\n}));\n\nconst ytHistory = prevSnapshots.map(s =\u003e ({\n  collected_at: s.collected_at,\n  records: s.records.filter(i =\u003e i.platform === \u0027youtube\u0027)\n}));\n\nreturn [{\n  json: {\n    instagram: { current: igCurrent, history: igHistory },\n    facebook: { current: fbCurrent, history: fbHistory },\n    youtube: { current: ytCurrent, history: ytHistory }\n  }\n}];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1392,
+                                       2000
+                                   ],
+                      "id":  "39c72ee6-8b19-4e86-a4af-bc9bb4bdeadd",
+                      "name":  "Separate Platform Data \u0026 History"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Task:\nAnalyze current Instagram Reels metrics and compare them with previous historical snapshots.\n\nRole:\nYou are an expert Instagram Reels Analytics Specialist. Your ONLY responsibility is Instagram. Do NOT mention or invent metrics for any other platform.\n\nCurrent Instagram Data:\n{{ JSON.stringify($json.instagram.current) }}\n\nPrevious Instagram Snapshots:\n{{ JSON.stringify($json.instagram.history) }}\n\nGuidelines:\n1. Analyze each reel by its video_id, noting views (plays), reach, interactions, likes, comments, shares, and saves.\n2. If no videos were uploaded (or 0 views), state this clearly.\n3. Compare against previous snapshots if available; state exact percentage changes or state that history is insufficient.\n4. Provide 2 actionable recommendations for hooks, captions, and reel format.\n\nFormat:\nReturn a concise, professional markdown report under the heading \u0027### 📸 Instagram Performance Report\u0027.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       1648,
+                                       1696
+                                   ],
+                      "id":  "03c49155-6133-404b-a57d-31a599c03291",
+                      "name":  "Instagram Specialist AI",
+                      "retryOnFail":  true,
+                      "waitBetweenTries":  999,
+                      "maxTries":  3
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "beam",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1648,
+                                       1504
+                                   ],
+                      "id":  "077af02e-cb14-448f-a393-ad68345f3580",
+                      "name":  "Ollama - Instagram"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Task:\nAnalyze current Facebook Video/Reels metrics and compare them with previous historical snapshots.\n\nRole:\nYou are an expert Facebook Video Analytics Specialist. Your ONLY responsibility is Facebook. Do NOT mention or invent metrics for any other platform.\n\nCurrent Facebook Data:\n{{ JSON.stringify($json.facebook.current) }}\n\nPrevious Facebook Snapshots:\n{{ JSON.stringify($json.facebook.history) }}\n\nGuidelines:\n1. Analyze each video by its video_id, noting plays, average watch time (seconds), comments, shares, and reactions.\n2. If no videos were uploaded, state this clearly.\n3. Compare against previous snapshots if available; calculate changes or state that history is insufficient.\n4. Provide 2 actionable recommendations to increase watch time and comment discussions.\n\nFormat:\nReturn a concise, professional markdown report under the heading \u0027### 🔵 Facebook Video Performance Report\u0027.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       1648,
+                                       2000
+                                   ],
+                      "id":  "1ab0265a-a3d8-47fc-a8b1-c1265de5a5e4",
+                      "name":  "Facebook Specialist AI",
+                      "retryOnFail":  true,
+                      "waitBetweenTries":  999,
+                      "maxTries":  3
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "beam",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1648,
+                                       2176
+                                   ],
+                      "id":  "bc908297-d50c-4d12-bd9d-5e3c4648d356",
+                      "name":  "Ollama - Facebook"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Task:\nAnalyze current YouTube video metrics and compare them with previous historical snapshots.\n\nRole:\nYou are an expert YouTube Analytics Strategist. Your ONLY responsibility is YouTube. Do NOT mention or invent metrics for any other platform.\n\nCurrent YouTube Data:\n{{ JSON.stringify($json.youtube.current) }}\n\nPrevious YouTube Snapshots:\n{{ JSON.stringify($json.youtube.history) }}\n\nGuidelines:\n1. Analyze each video by its title and video_id, noting views, likes, comments, and duration.\n2. If no videos were uploaded, state this clearly.\n3. Compare against previous snapshots if available; calculate changes or state that history is insufficient.\n4. Provide 2 actionable recommendations for YouTube title framing, length, and viewer retention.\n\nFormat:\nReturn a concise, professional markdown report under the heading \u0027### 🔴 YouTube Performance Report\u0027.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       1648,
+                                       2384
+                                   ],
+                      "id":  "73a5eb0c-0eaa-46f9-8200-c3d9f06440ef",
+                      "name":  "YouTube Specialist AI",
+                      "retryOnFail":  true,
+                      "waitBetweenTries":  999,
+                      "maxTries":  3
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "beam",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1648,
+                                       2560
+                                   ],
+                      "id":  "d74fe20a-9d2a-4e3f-a8bf-c4482be34eb3",
+                      "name":  "Ollama - YouTube"
+                  },
+                  {
+                      "parameters":  {
+                                         "numberInputs":  3
+                                     },
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1920,
+                                       2000
+                                   ],
+                      "id":  "e7b883fd-6b43-434f-9516-a8f88951cdfa",
+                      "name":  "Merge Specialist Reports"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const items = $input.all();\nlet igReport = \u0027\u0027;\nlet fbReport = \u0027\u0027;\nlet ytReport = \u0027\u0027;\n\nfor (const item of items) {\n  const text = item.json.output || item.json.text || JSON.stringify(item.json);\n  if (text.includes(\u0027Instagram\u0027)) {\n    igReport = text;\n  } else if (text.includes(\u0027Facebook\u0027)) {\n    fbReport = text;\n  } else if (text.includes(\u0027YouTube\u0027)) {\n    ytReport = text;\n  }\n}\n\nif (!igReport \u0026\u0026 items[0]) igReport = items[0].json.output || items[0].json.text || \u0027\u0027;\nif (!fbReport \u0026\u0026 items[1]) fbReport = items[1].json.output || items[1].json.text || \u0027\u0027;\nif (!ytReport \u0026\u0026 items[2]) ytReport = items[2].json.output || items[2].json.text || \u0027\u0027;\n\nreturn [{\n  json: {\n    instagram_report: igReport,\n    facebook_report: fbReport,\n    youtube_report: ytReport\n  }\n}];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2144,
+                                       2000
+                                   ],
+                      "id":  "8428d31a-7624-453d-9cc2-0ab32ba1fe25",
+                      "name":  "Combine Specialist Reports"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Task:\nYou are the Chief Social Media Strategist.\nYou have received 3 independent, verified reports from your platform specialists (Instagram, Facebook, YouTube).\n\nSpecialist Reports:\nInstagram Report:\n{{ $json.instagram_report }}\n\nFacebook Report:\n{{ $json.facebook_report }}\n\nYouTube Report:\n{{ $json.youtube_report }}\n\nObjective:\nSynthesize these 3 reports into a high-level executive performance email.\n\nFormat:\nReturn a JSON object containing:\n{\n  \"subject\": \"Social Media Performance Report (Past 3 Days)\",\n  \"body\": \"Professional email with executive summary, highlights per channel, and actionable next steps.\"\n}\n\nEmail Body Structure:\n1. Executive Summary: What was the overarching trend across all channels?\n2. Instagram Highlights: Summary of findings from the Instagram specialist.\n3. Facebook Highlights: Summary of findings from the Facebook specialist.\n4. YouTube Highlights: Summary of findings from the YouTube specialist.\n5. Content Action Plan: 3 clear recommendations for the next video batch.\n\nConstraints:\n- Base all insights strictly on the specialist reports. Do NOT invent numbers.\n- Return valid JSON only.",
+                                         "hasOutputParser":  true,
+                                         "needsFallback":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       2384,
+                                       2000
+                                   ],
+                      "id":  "f27a1364-9c06-4854-b55b-37b030449618",
+                      "name":  "Chief Content Strategist AI",
+                      "retryOnFail":  true,
+                      "waitBetweenTries":  999,
+                      "maxTries":  3
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "beam",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2384,
+                                       2192
+                                   ],
+                      "id":  "8166aa19-fe59-43df-9e34-b671721154cf",
+                      "name":  "Ollama - Chief Strategist"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsonSchemaExample":  "{\n  \"subject\": \"Social Media Performance Report\",\n  \"body\": \"Executive briefing text containing verified findings and next steps across Instagram, Facebook, and YouTube.\"\n}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       2608,
+                                       2192
+                                   ],
+                      "id":  "ac267f36-9fc7-4945-97a5-3b16244dd4fe",
+                      "name":  "Structured Output Parser"
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "your-email@example.com",
+                                         "subject":  "={{ $json.output.subject }}",
+                                         "message":  "={{ $json.output.body }}",
+                                         "options":  {
+                                                         "appendAttribution":  false
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       2832,
+                                       2000
+                                   ],
+                      "id":  "224bbd7c-688b-49dd-91bc-624348a49ef4",
+                      "name":  "Send a message",
+                      "webhookId":  "REPLACE_WITH_WEBHOOK_ID"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       2496,
+                                       2320
+                                   ],
+                      "id":  "f22d8953-3a07-446b-9a44-a644d1120cba",
+                      "name":  "Google Gemini Chat Model"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Download file":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Save Video to /tmp",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Webhook":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "Download file",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "Read Compressed Video":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Edit Fields",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Upload a video1":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "youtube table",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "FB1":  {
+                                    "main":  [
+                                                 [
+                                                     {
+                                                         "node":  "facebook table",
+                                                         "type":  "main",
+                                                         "index":  0
+                                                     }
+                                                 ]
+                                             ]
+                                },
+                        "Edit Fields":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Switch",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "1. Upload to Supabase":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "2. Create Reel Container",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "2. Create Reel Container":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "3. Wait for Video Processing",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "3. Wait for Video Processing":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "4. Check Container Status",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "4. Check Container Status":  {
+                                                          "main":  [
+                                                                       [
+                                                                           {
+                                                                               "node":  "5. Is Processing Finished?",
+                                                                               "type":  "main",
+                                                                               "index":  0
+                                                                           }
+                                                                       ]
+                                                                   ]
+                                                      },
+                        "5. Is Processing Finished?":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "6. Publish Reel",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ],
+                                                                        [
+                                                                            {
+                                                                                "node":  "3. Wait for Video Processing",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "6. Publish Reel":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "instagram table",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Switch":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "FB1",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ],
+                                                    [
+                                                        {
+                                                            "node":  "Upload a video1",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ],
+                                                    [
+                                                        {
+                                                            "node":  "1. Upload to Supabase",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Schedule Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Supabase - Get IG IDs",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Supabase - Get FB IDs",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Supabase - Get YT IDs",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Supabase - Get IG IDs":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "HTTP Request - Get IG Media1",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "HTTP Request - Get IG Media1":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "instagram filter",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "instagram filter":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Merge",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Supabase - Get FB IDs":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "HTTP Request - Get FB Videos1",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "HTTP Request - Get FB Videos1":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "filtering fb",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "filtering fb":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Merge",
+                                                                  "type":  "main",
+                                                                  "index":  1
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Supabase - Get YT IDs":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Get a video",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Get a video":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "filtering yt",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "filtering yt":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Merge",
+                                                                  "type":  "main",
+                                                                  "index":  2
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Merge":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Aggregate",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Aggregate":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Prepare Snapshot Data",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Prepare Snapshot Data":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Save Snapshot to Supabase",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Save Snapshot to Supabase":  {
+                                                          "main":  [
+                                                                       [
+                                                                           {
+                                                                               "node":  "Read History from Supabase",
+                                                                               "type":  "main",
+                                                                               "index":  0
+                                                                           }
+                                                                       ]
+                                                                   ]
+                                                      },
+                        "Read History from Supabase":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Separate Platform Data \u0026 History",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Separate Platform Data \u0026 History":  {
+                                                                      "main":  [
+                                                                                   [
+                                                                                       {
+                                                                                           "node":  "Instagram Specialist AI",
+                                                                                           "type":  "main",
+                                                                                           "index":  0
+                                                                                       },
+                                                                                       {
+                                                                                           "node":  "Facebook Specialist AI",
+                                                                                           "type":  "main",
+                                                                                           "index":  0
+                                                                                       },
+                                                                                       {
+                                                                                           "node":  "YouTube Specialist AI",
+                                                                                           "type":  "main",
+                                                                                           "index":  0
+                                                                                       }
+                                                                                   ]
+                                                                               ]
+                                                                  },
+                        "Instagram Specialist AI":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Merge Specialist Reports",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Ollama - Instagram":  {
+                                                   "ai_languageModel":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Instagram Specialist AI",
+                                                                                    "type":  "ai_languageModel",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                               },
+                        "Facebook Specialist AI":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Merge Specialist Reports",
+                                                                            "type":  "main",
+                                                                            "index":  1
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Ollama - Facebook":  {
+                                                  "ai_languageModel":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Facebook Specialist AI",
+                                                                                   "type":  "ai_languageModel",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                              },
+                        "YouTube Specialist AI":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Merge Specialist Reports",
+                                                                           "type":  "main",
+                                                                           "index":  2
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Ollama - YouTube":  {
+                                                 "ai_languageModel":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "YouTube Specialist AI",
+                                                                                  "type":  "ai_languageModel",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                             },
+                        "Merge Specialist Reports":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Combine Specialist Reports",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Combine Specialist Reports":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Chief Content Strategist AI",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Chief Content Strategist AI":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Send a message",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Ollama - Chief Strategist":  {
+                                                          "ai_languageModel":  [
+                                                                                   [
+                                                                                       {
+                                                                                           "node":  "Chief Content Strategist AI",
+                                                                                           "type":  "ai_languageModel",
+                                                                                           "index":  0
+                                                                                       }
+                                                                                   ]
+                                                                               ]
+                                                      },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "Chief Content Strategist AI",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Chief Content Strategist AI",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  1
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  true
+                 },
+    "versionId":  "6b800d1e-f161-48f1-a570-7fe117b99cf6",
+    "meta":  {
+                 "instanceId":  "d50db77b0a568bd0a56326ed607d8d28124845f24b3a0d614b03c80156650377"
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "7JBb30a8Qrrf4HcE",
+    "tags":  [
+
+             ]
+}
