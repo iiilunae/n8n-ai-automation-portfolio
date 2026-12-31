@@ -1,0 +1,385 @@
+{
+    "name":  "AI Email \u0026 Sheets Agent (Sanitized)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "hours",
+                                                                           "hoursInterval":  5
+                                                                       },
+                                                                       {
+
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       -64,
+                                       96
+                                   ],
+                      "id":  "77f6b259-9a82-40e7-90a2-4947ea356f0e",
+                      "name":  "Schedule Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "You are an expert AI Engineer and innovative tech strategist specializing in cutting-edge AI applications, workflow automation, and LLM orchestration.\n\nYour task is to generate 5 highly creative, practical, and non-obvious project ideas or use cases in the field of AI Engineering.\n\nCRITICAL REQUIREMENT - DUPLICATE CHECK:\nBefore generating the 5 final ideas, you MUST use the attached Google Sheets tool to check the existing list of previously generated ideas. Ensure that none of your 5 new suggestions overlap with, repeat, or closely resemble any existing entries in the sheet. All 5 ideas must be completely fresh and distinct from what is already logged.\n\nGuidelines for the 5 ideas:\n- Avoid generic suggestions (e.g., basic chatbots, simple text summarizers).\n- Focus on advanced concepts like multi-agent systems, local/hybrid RAG architectures, LLM guardrails optimization, tool-use automation, or autonomous workflow agents using tools like n8n and OpenAI APIs.\n\nFor each of the 5 ideas, provide the following structure:\n1. **Title:** A catchy, professional name for the project.\n2. **Concept \u0026 Core Value:** What the system does and the specific problem it solves.\n3. **Key Technical Stack:** Recommended tools, libraries, or APIs (e.g., n8n, OpenAI API, Vector DBs, Python/Node.js).\n4. **Why It\u0027s Innovative:** What makes this idea stand out and add value in AI Engineering.\n\nKeep the response structured, clear, and production-ready.",
+                                         "hasOutputParser":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       224,
+                                       96
+                                   ],
+                      "id":  "58efdc9f-5188-4a66-b5ad-140d67f6269d",
+                      "name":  "AI Agent"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "gemma4:31b",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       224,
+                                       336
+                                   ],
+                      "id":  "224d14ff-08f3-41ad-b08c-fd7284b05fab",
+                      "name":  "Ollama Chat Model"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=You are a strict Data Validation Agent. Your task is to check if the target idea already exists in the provided sheet data.\n\n### Inputs:\n- Target Idea:{{ $(\u0027AI Agent\u0027).item.json.output }}\n- Existing Sheet Data:{{ $json[\u0027....\u0027] }}\n\n### Rules:\nremove any \\n\u0027s and any marks from the text i just want it in plain text\ndo not add any unneccesary data or stuff\n- Compare the target idea semantically with the existing rows.\n- If it ALREADY EXISTS, output ONLY the word: false\n- If it DOES NOT EXIST (it is completely new), output ONLY the word: true\n\nCRITICAL: Output ONLY the exact lowercase word \"true\" or \"false\". Do not include markdown formatting, do not include quotes, do not include explanations, and do not include JSON blocks. Just the raw word.",
+                                         "hasOutputParser":  true,
+                                         "batching":  {
+
+                                                      }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.9,
+                      "position":  [
+                                       912,
+                                       96
+                                   ],
+                      "id":  "1f9b1443-7809-4980-a7eb-b5a4a951340f",
+                      "name":  "Basic LLM Chain"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "gemma4:31b",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       912,
+                                       304
+                                   ],
+                      "id":  "5b9260b2-a754-4d57-925b-cce9f10b65ae",
+                      "name":  "Ollama Chat Model1"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "512827fc-047b-4f24-bdfc-49b0cf4cb703",
+                                                                                   "leftValue":  "={{ $json.text }}",
+                                                                                   "rightValue":  "true",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       1248,
+                                       96
+                                   ],
+                      "id":  "f63dec7f-e8b5-4bfc-a04e-6e3a1bb1ef21",
+                      "name":  "If"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsonSchemaExample":  "{\n\t\"output\" :\"true\"\n\t\n}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1056,
+                                       304
+                                   ],
+                      "id":  "637dd750-1007-41bb-ad28-8026a243232e",
+                      "name":  "Structured Output Parser"
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1XMseY7-XF8Iy0cMInUSTd2vbJ4-CGJnUq5Jeijgse9g",
+                                                            "mode":  "list",
+                                                            "cachedResultName":  "kok skjd",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/1XMseY7-XF8Iy0cMInUSTd2vbJ4-CGJnUq5Jeijgse9g/edit?usp=drivesdk"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "gid=0",
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "Sheet1",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/1XMseY7-XF8Iy0cMInUSTd2vbJ4-CGJnUq5Jeijgse9g/edit#gid=0"
+                                                       },
+                                         "event":  "rowAdded",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheetsTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       208,
+                                       560
+                                   ],
+                      "id":  "105bc3d5-439e-4b98-9b17-e1647b0c4bbc",
+                      "name":  "Google Sheets Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "your-email@example.com",
+                                         "subject":  "LinkedIn post ",
+                                         "message":  "={{ $json.output }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       1056,
+                                       560
+                                   ],
+                      "id":  "b846711e-0c20-462a-8419-1bd280194693",
+                      "name":  "Send a message",
+                      "webhookId":  "REPLACE_WITH_WEBHOOK_ID"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=You are an expert Enterprise AI Solutions Architect and Tech Thought Leader specializing in workflow automation, n8n orchestration, and OpenAI API integrations. Your task is to write a high-engagement, professional LinkedIn post based on the provided topic or idea.\n\n### Style and Tone Guidelines (Strictly Follow):\n1. **Natural \u0026 Conversational Flow:** Write like an experienced senior software engineer sharing real architectural insights. Avoid robotic phrasing, excessive marketing hype, or gimmicky symbols. Keep paragraphs clean, human, and readable.\n2. **Structure:** \n   - **Executive Hook:** Start directly with a sharp, thought-provoking technical challenge or industry insight (no generic greetings).\n   - **The Technical Breakdown:** Explain how the solution works, explicitly emphasizing advanced integrations like self-hosted n8n workflows, OpenAI APIs, custom JavaScript/Python code nodes, and data pipelines.\n   - **Value / Impact:** Highlight the operational efficiency, data privacy, or architectural scalability.\n   - **Professional CTA:** Conclude with a deep, open-ended technical question that drives high-level peer discussion.\n3. **Hashtags:** End with exactly 3-4 precise, professional technical hashtags.\n\n---\n\n### Few-Shot Examples (Mimic this exact writing style, tone, and depth):\n\n**Example 1:**\nScaling AI initiatives beyond experimental prototypes requires shifting focus from model capabilities to architectural orchestration. \n\nWe recently evaluated an advanced workflow designed to bridge real-time data ingestion with automated LLM evaluation engines, leveraging self-hosted n8n instances and OpenAI integrations. \n\nKey architectural highlights:\n- Autonomous multi-region payload structuring and validation using custom JS nodes.\n- Elimination of third-party SaaS task overhead through local execution and secure webhooks.\n- Automated historical tracking directly synchronized with Google Sheets and enterprise dashboards.\n\nThe future of engineering lies in systems that not only compute autonomously but integrate seamlessly into existing infrastructure. \n\nHow is your engineering team approaching the balance between local n8n control and cloud LLM scalability?\n\n#AIEngineering #n8n #WorkflowAutomation #SoftwareArchitecture\n\n---\n\n**Example 2:**\nThe bottleneck in modern AI deployment is rarely the underlying model; it is the resilience of the supporting pipeline architecture.\n\nConsider the implementation of a hybrid retrieval-augmented generation framework utilizing structured JSON routing, OpenAI APIs, and local n8n workflow triggers. \n\nCore advantages:\n- Strict data governance and low-latency webhook processing.\n- Robust error-handling mechanisms for complex, multi-step payloads.\n- Modular integration points for custom business logic and automated execution.\n\nDesigning production-ready systems demands rigorous attention to pipeline resilience. \n\nWhat architectural patterns have you found most effective for scaling custom n8n and OpenAI workflows?\n\n#ArtificialIntelligence #n8n #SystemArchitecture #OpenAI\n\n---\n\n### Task / Input Topic to Transform:\n {{ $json[\u0027....\u0027] }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       544,
+                                       560
+                                   ],
+                      "id":  "d6b13753-557e-4644-b5d7-ccbecdbdb977",
+                      "name":  "AI Agent1",
+                      "retryOnFail":  true,
+                      "waitBetweenTries":  999
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "gemma4:31b",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOllama",
+                      "typeVersion":  1,
+                      "position":  [
+                                       544,
+                                       768
+                                   ],
+                      "id":  "f58f373b-adb0-445d-b0bc-b3b36141d555",
+                      "name":  "Ollama Chat Model2"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "appendOrUpdate",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  ""
+                                                       }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       640,
+                                       96
+                                   ],
+                      "id":  "e04c7d6b-2314-4401-b31f-faf344a8b68d",
+                      "name":  "Append or update row in sheet",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "REPLACE_WITH_CREDENTIAL_ID",
+                                                                        "name":  "YOUR_GOOGLESHEETSOAUTH2API"
+                                                                    }
+                                      }
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Schedule Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "AI Agent",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Ollama Chat Model":  {
+                                                  "ai_languageModel":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "AI Agent",
+                                                                                   "type":  "ai_languageModel",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                              },
+                        "Basic LLM Chain":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "If",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Ollama Chat Model1":  {
+                                                   "ai_languageModel":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Basic LLM Chain",
+                                                                                    "type":  "ai_languageModel",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                               },
+                        "If":  {
+                                   "main":  [
+                                                [
+                                                    {
+                                                        "node":  "AI Agent",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ]
+                                            ]
+                               },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "Basic LLM Chain",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "Google Sheets Trigger":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "AI Agent1",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "AI Agent1":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Send a message",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Ollama Chat Model2":  {
+                                                   "ai_languageModel":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "AI Agent1",
+                                                                                    "type":  "ai_languageModel",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                               }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate",
+                     "availableInMCP":  true
+                 },
+    "versionId":  "27a9caac-2acb-476b-b95d-0fcfb1f56f74",
+    "meta":  {
+                 "instanceId":  "d50db77b0a568bd0a56326ed607d8d28124845f24b3a0d614b03c80156650377"
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "elWVpxAuuKdVBBed",
+    "tags":  [
+
+             ]
+}
